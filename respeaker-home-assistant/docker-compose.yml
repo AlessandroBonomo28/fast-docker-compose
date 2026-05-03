@@ -1,0 +1,48 @@
+services:
+  # 1. Home Assistant Core
+  homeassistant:
+    container_name: homeassistant
+    image: "ghcr.io/home-assistant/home-assistant:stable"
+    volumes:
+      - ./config:/config
+      - /etc/localtime:/etc/localtime:ro
+    restart: unless-stopped
+    privileged: true
+    network_mode: host
+
+  # 2. Faster Whisper (Speech-to-Text in Italiano)
+  whisper:
+    container_name: wyoming-whisper
+    image: rhasspy/wyoming-whisper
+    command: --model base --language it
+    volumes:
+      - ./whisper_data:/data
+    environment:
+      - TZ=Europe/Rome
+    restart: unless-stopped
+    ports:
+      - "10300:10300"
+
+  # 3. Piper (Text-to-Speech in Italiano)
+  piper:
+    container_name: wyoming-piper
+    image: rhasspy/wyoming-piper
+    command: --voice it_IT-riccardo-x_low
+    volumes:
+      - ./piper_data:/data
+    environment:
+      - TZ=Europe/Rome
+    restart: unless-stopped
+    ports:
+      - "10200:10200"
+
+  # 4. SearXNG (motore di ricerca self-hosted)
+  searxng:
+    image: docker.io/searxng/searxng:latest
+    container_name: searxng
+    restart: unless-stopped
+    ports:
+      - "8888:8080"
+    volumes:
+      - ./config:/etc/searxng
+      - ./data:/var/cache/searxng

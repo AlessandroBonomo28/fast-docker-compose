@@ -1,0 +1,28 @@
+services:
+  nextcloud:
+    image: lscr.io/linuxserver/nextcloud:latest
+    container_name: nextcloud-app
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Rome
+    volumes:
+      - /media/linux/3tb/nextcloud/config:/config
+      - /media/linux/3tb/nextcloud/data:/data
+    ports:
+      - 8443:443
+    restart: unless-stopped
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:latest
+    container_name: nextcloud-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: CAMBIA_QUESTA
+      MYSQL_PASSWORD: CAMBIA_QUESTA
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: nextcloud
+    volumes:
+      - /media/linux/3tb/nextcloud/db:/var/lib/mysql
